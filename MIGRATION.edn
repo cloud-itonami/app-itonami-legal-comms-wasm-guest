@@ -1,0 +1,25 @@
+{:migration/id :etzhayyim/legal-comms-wasm-guest-flat-west
+ :migration/status :extracted
+ :migration/source
+ {:repository "etzhayyim/root"
+  :revision "5f39c6ff0c"
+  :path "40-engine/legal-comms-wasm-guest"
+  :tracked-entry-count 7}
+ :migration/destination
+ {:repository "etzhayyim/com-etzhayyim-legal-comms-wasm-guest"
+  :path "orgs/etzhayyim/com-etzhayyim-legal-comms-wasm-guest"
+  :layout :flat-west-project}
+ :migration/content-policy
+ {:source :lossless
+  :operational-deploy-path :rewired
+  :documentation-format :edn
+  :legacy-markdown :provenance}
+ :migration/language-policy
+ {:canonical [:rust :wit :python]
+  :deprecated [:go]
+  :go-source-count 0}
+ :migration/invariants
+ [:source-blobs-preserved
+  :no-go-source
+  :no-operational-40-engine-path
+  :flat-west-project]}
