@@ -1,0 +1,5 @@
+[{:db/id -1
+  :readme/name "com-etzhayyim-legal-comms-wasm-guest"
+  :readme/summary "Counsel-operated legal communications authorization gate as a WASM Component guest."
+  :readme/canonical-path "orgs/etzhayyim/com-etzhayyim-legal-comms-wasm-guest"
+  :readme/migration "MIGRATION.edn"}]
