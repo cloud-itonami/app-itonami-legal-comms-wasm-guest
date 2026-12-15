@@ -1,0 +1,108 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-legal-comms-wasm-guest
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.chigirilegalcommsgate.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-legal-comms-wasm-guest")
+  (:iri-base "https://itonami.cloud/ns/chigiri-legal-comms-gate#")
+
+  (class :chigiri-legal-comms-gate/LegalActRequest
+    (:extends [:kotoba/Resource])
+    (:implements [:chigiri-legal-comms-gate/DomainGovernedArtifact])
+    (:primary-key :chigiri-legal-comms-gate/entityId)
+    (:required [:chigiri-legal-comms-gate/entityId :chigiri-legal-comms-gate/actType :chigiri-legal-comms-gate/destinationJurisdiction :chigiri-legal-comms-gate/submittedAt :chigiri-legal-comms-gate/payloadHash :chigiri-legal-comms-gate/isUrgent])
+    (:invariant "A LegalActRequest must have an associated AttorneyCredential with matching licenseJurisdiction == destinationJurisdiction, a present attorne")
+    (:meaning "Enforces that every legal act carries a valid actor actuation before authorization."))
+
+  (class :chigiri-legal-comms-gate/AttorneyCredential
+    (:extends [:kotoba/Resource])
+    (:implements [:chigiri-legal-comms-gate/DomainGovernedArtifact])
+    (:primary-key :chigiri-legal-comms-gate/entityId)
+    (:required [:chigiri-legal-comms-gate/entityId :chigiri-legal-comms-gate/attorneyDid :chigiri-legal-comms-gate/licenseJurisdiction :chigiri-legal-comms-gate/signatureRef :chigiri-legal-comms-gate/licenseExpiry :chigiri-legal-comms-gate/isActive])
+    (:invariant "The guest component never performs network egress; it only authorizes and publishes events. All transport (fax, email, e-filing) occurs outs")
+    (:meaning "Defines the trust boundary between the WASM guest and external egress transports."))
+
+  (class :chigiri-legal-comms-gate/G18AuthorizationRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:chigiri-legal-comms-gate/DomainGovernedArtifact])
+    (:primary-key :chigiri-legal-comms-gate/entityId)
+    (:required [:chigiri-legal-comms-gate/entityId :chigiri-legal-comms-gate/decision :chigiri-legal-comms-gate/refusalReason :chigiri-legal-comms-gate/evaluatedAt :chigiri-legal-comms-gate/evaluationDurationMs :chigiri-legal-comms-gate/guestVersion])
+    (:invariant "An OutboundLegalActQuad may only be asserted when the parent G18AuthorizationRecord has decision == authorized.")
+    (:meaning "Models the EAVT graph quad assertion as the authoritative record of an authorized legal act."))
+
+  (class :chigiri-legal-comms-gate/OutboundLegalActQuad
+    (:extends [:kotoba/Resource])
+    (:implements [:chigiri-legal-comms-gate/DomainGovernedArtifact])
+    (:primary-key :chigiri-legal-comms-gate/entityId)
+    (:required [:chigiri-legal-comms-gate/entityId :chigiri-legal-comms-gate/subjectDid :chigiri-legal-comms-gate/predicate :chigiri-legal-comms-gate/objectRef :chigiri-legal-comms-gate/assertedAt :chigiri-legal-comms-gate/egressChannel])
+    (:invariant "AttorneyCredential.signatureRef must reference the attorney's own credential; no organizational or server-side signing key may be used.")
+    (:meaning "Enforces ADR-2605231525 — the corporation holds no legal-act signing key."))
+
+  (class :chigiri-legal-comms-gate/AuthorizedEvent
+    (:extends [:kotoba/Resource])
+    (:implements [:chigiri-legal-comms-gate/DomainGovernedArtifact])
+    (:primary-key :chigiri-legal-comms-gate/entityId)
+    (:required [:chigiri-legal-comms-gate/entityId :chigiri-legal-comms-gate/eventType :chigiri-legal-comms-gate/publishedAt :chigiri-legal-comms-gate/correlationId :chigiri-legal-comms-gate/retryCount])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An event published by the guest upon successful authorization, consumed by external egress transports outside the sandbox."))
+
+  (relation :chigiri-legal-comms-gate/legalActHasAuthorization
+    (:from :chigiri-legal-comms-gate/LegalActRequest)
+    (:to :chigiri-legal-comms-gate/G18AuthorizationRecord)
+    (:foreign-key :chigiri-legal-comms-gate/entityId))
+
+  (relation :chigiri-legal-comms-gate/attorneyCredentialAuthorizesAct
+    (:from :chigiri-legal-comms-gate/AttorneyCredential)
+    (:to :chigiri-legal-comms-gate/LegalActRequest)
+    (:foreign-key :chigiri-legal-comms-gate/entityId))
+
+  (relation :chigiri-legal-comms-gate/authorizationRecordAssertsQuad
+    (:from :chigiri-legal-comms-gate/G18AuthorizationRecord)
+    (:to :chigiri-legal-comms-gate/OutboundLegalActQuad)
+    (:foreign-key :chigiri-legal-comms-gate/entityId))
+
+  (relation :chigiri-legal-comms-gate/authorizationRecordPublishesEvent
+    (:from :chigiri-legal-comms-gate/G18AuthorizationRecord)
+    (:to :chigiri-legal-comms-gate/AuthorizedEvent)
+    (:foreign-key :chigiri-legal-comms-gate/entityId))
+
+  (relation :chigiri-legal-comms-gate/outboundQuadTriggersEgress
+    (:from :chigiri-legal-comms-gate/OutboundLegalActQuad)
+    (:to :chigiri-legal-comms-gate/AuthorizedEvent)
+    (:foreign-key :chigiri-legal-comms-gate/entityId))
+
+  (action :chigiri-legal-comms-gate/submit-legal-act
+    (:target :chigiri-legal-comms-gate/LegalActRequest)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new legal act request record for G18 gate evaluation."))
+
+  (action :chigiri-legal-comms-gate/evaluate-g18-gate
+    (:target :chigiri-legal-comms-gate/G18AuthorizationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs the G18 compliance check (counsel_did, signature_ref, jurisdiction match) and produces an authorization record."))
+
+  (action :chigiri-legal-comms-gate/assert-outbound-quad
+    (:target :chigiri-legal-comms-gate/OutboundLegalActQuad)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Asserts an EAVT quad into the graph upon successful G18 authorization."))
+
+  (action :chigiri-legal-comms-gate/publish-authorized-event
+    (:target :chigiri-legal-comms-gate/AuthorizedEvent)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Publishes an authorized event for downstream egress transport consumption."))
+
+  (action :chigiri-legal-comms-gate/register-attorney-credential
+    (:target :chigiri-legal-comms-gate/AttorneyCredential)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers or updates an attorney's credential record for G18 validation."))
+
+)
