@@ -1,9 +1,9 @@
 {
   "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-legal-comms-wasm-guest-v1",
   "ontologyApiName": "cloudItonamiAppItonamiLegalCommsWasmGuest",
-  "ontologySha256": "9cb7f6e4ba98652e18aa7ea5eadd2d711b60cce91925b547d6fd0c07c168ab6e",
-  "ontologyMetadataSha256": "135d0f11881b064faf54cf2a7ba4da460c3a1f45a1c9a5c6a1665521dec473ac",
-  "sdkTreeSha256": "83e8a8063cd9645a325577fcd28a09faff96f87658173f4eddb163a3a7365405",
+  "ontologySha256": "7b14f076e908f5237e7c10c8552f9a2667d8ee8220220cede24802cb4290dbac",
+  "ontologyMetadataSha256": "818be25bb1f03db0fccbf673a05d7af284fab2a89ce32e5a869ee1b9e8765577",
+  "sdkTreeSha256": "1d5cd435d5f620ad09d4d7bf3b02872085eba5a0af61cd4e607291275ef7e98a",
   "fileCount": 18,
   "files": [
     {
@@ -48,7 +48,7 @@
     },
     {
       "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
-      "sha256": "158d2f804dbb4a90e8f790c640711ca42a491313f6206f4ea78e71b37eef6904"
+      "sha256": "d3b1cc83d8e5969ce7b55e12d97657318114cca8a8d3235b980dd9603bf35564"
     },
     {
       "path": "sdk/ontology/objects.ts",
